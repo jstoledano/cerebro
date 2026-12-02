@@ -213,8 +213,16 @@
             });
           }
           const celdaArea = document.createElement("td");
-          if (area) celdaArea.append(enlace(area.url, "ARE " + numero(area.numero)));
-          else celdaArea.textContent = "—";
+          if (area) {
+            celdaArea.className = "whitespace-nowrap";
+            const indicador = document.createElement("span");
+            indicador.className = "inline-block w-3 h-3 rounded-sm mr-2 align-middle border border-base-content/10";
+            indicador.style.backgroundColor = color(area.numero);
+            indicador.setAttribute("aria-hidden", "true");
+            celdaArea.append(indicador, enlace(area.url, "ARE " + numero(area.numero)));
+          } else {
+            celdaArea.textContent = "—";
+          }
           tr.append(celdaArea);
           const casillas = document.createElement("td");
           casillas.className = "tabular-nums";
@@ -313,47 +321,51 @@
         details.append(acceso);
       }
 
-      const grid = document.createElement("div");
-      grid.className = "grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4";
-      const columnaSecciones = document.createElement("section");
-      const hS = document.createElement("h3");
-      hS.className = "font-bold mb-2";
-      hS.textContent = "Secciones (" + secciones.filter(s => s.zore.id === z.id).length + ")";
-      columnaSecciones.append(hS);
-      const listaSecciones = document.createElement("ul");
-      listaSecciones.className = "text-sm";
-      secciones.filter(s => s.zore.id === z.id).sort((a,b) => a.numero-b.numero).forEach(sec => {
-        listaSecciones.append(cuadroSeccion(sec));
-      });
-      columnaSecciones.append(listaSecciones);
+      // En los expedientes Distrito Federal, Distrito Local y Municipio,
+      // la tabla ya incluye secciones y ARE. Evitamos el listado duplicado.
+      if (datos.tipo === "zore") {
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4";
+        const columnaSecciones = document.createElement("section");
+        const hS = document.createElement("h3");
+        hS.className = "font-bold mb-2";
+        hS.textContent = "Secciones (" + secciones.filter(s => s.zore.id === z.id).length + ")";
+        columnaSecciones.append(hS);
+        const listaSecciones = document.createElement("ul");
+        listaSecciones.className = "text-sm";
+        secciones.filter(s => s.zore.id === z.id).sort((a,b) => a.numero-b.numero).forEach(sec => {
+          listaSecciones.append(cuadroSeccion(sec));
+        });
+        columnaSecciones.append(listaSecciones);
 
-      const columnaAres = document.createElement("section");
-      const hA = document.createElement("h3");
-      hA.className = "font-bold mb-2";
-      const ids = datos.tipo === "are" && contexto.zores[0]
-        ? contexto.zores[0].areas : z.areas;
-      hA.textContent = "ARE (" + ids.length + ")";
-      columnaAres.append(hA);
-      const listaAres = document.createElement("ul");
-      listaAres.className = "text-sm";
-      ids.forEach(id => {
-        const a = aresContexto.get(id);
-        if (!a) return;
-        const li = document.createElement("li");
-        li.className = "flex items-center gap-2 border-b border-base-200 py-2";
-        const muestra = document.createElement("span");
-        muestra.className = "inline-block w-3 h-3 rounded-sm";
-        muestra.style.backgroundColor = color(a.numero);
-        li.append(muestra, enlace(a.url, "ARE " + numero(a.numero)));
-        const cantidad = document.createElement("span");
-        cantidad.className = "text-xs opacity-70";
-        cantidad.textContent = a.secciones + " sección(es)";
-        li.append(cantidad);
-        listaAres.append(li);
-      });
-      columnaAres.append(listaAres);
-      grid.append(columnaSecciones, columnaAres);
-      details.append(grid);
+        const columnaAres = document.createElement("section");
+        const hA = document.createElement("h3");
+        hA.className = "font-bold mb-2";
+        const ids = datos.tipo === "are" && contexto.zores[0]
+          ? contexto.zores[0].areas : z.areas;
+        hA.textContent = "ARE (" + ids.length + ")";
+        columnaAres.append(hA);
+        const listaAres = document.createElement("ul");
+        listaAres.className = "text-sm";
+        ids.forEach(id => {
+          const a = aresContexto.get(id);
+          if (!a) return;
+          const li = document.createElement("li");
+          li.className = "flex items-center gap-2 border-b border-base-200 py-2";
+          const muestra = document.createElement("span");
+          muestra.className = "inline-block w-3 h-3 rounded-sm";
+          muestra.style.backgroundColor = color(a.numero);
+          li.append(muestra, enlace(a.url, "ARE " + numero(a.numero)));
+          const cantidad = document.createElement("span");
+          cantidad.className = "text-xs opacity-70";
+          cantidad.textContent = a.secciones + " sección(es)";
+          li.append(cantidad);
+          listaAres.append(li);
+        });
+        columnaAres.append(listaAres);
+        grid.append(columnaSecciones, columnaAres);
+        details.append(grid);
+      }
       tablaCoberturaLocal(details, secciones.filter(s => s.zore.id === z.id));
       elemento.append(details);
     });
